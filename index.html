@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ml" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>അരുൺ കുമാർ — പൈത്തൺ ഡെവലപ്പർ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+Malayalam:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            malayalam: ['"Noto Sans Malayalam"', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; }
+    body { background: #050505; }
+
+    .glass-nav {
+      background: rgba(5, 5, 5, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .glass-panel {
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .bg-glow {
+      background:
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.04) 0px, transparent 50%);
+    }
+
+    .text-gradient {
+      background: linear-gradient(to right, #3b82f6, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .animate-pulse-slow {
+      animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .skill-bar {
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-active {
+      background: rgba(59, 130, 246, 0.15);
+      color: #3b82f6;
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .toast {
+      animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+    .mobile-menu.open {
+      transform: translateX(0);
+    }
+  </style>
+</head>
+<body class="text-neutral-200 font-malayalam antialiased bg-glow min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2"></div>
+
+  <!-- Navigation -->
+  <nav class="glass-nav fixed top-0 left-0 right-0 z-50 h-16 border-b border-white/5">
+    <div class="max-w-6xl mx-auto h-full px-6 flex items-center justify-between">
+      <a href="#hero" class="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
+        <span class="iconify text-brand-500" data-icon="mdi:language-python" data-width="24"></span>
+        <span>അരുൺ</span><span class="text-neutral-500">.dev</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#about" class="text-sm text-neutral-400 hover:text-white transition-colors duration-200">എന്നെക്കുറിച്ച്</a>
+        <a href="#skills" class="text-sm text-neutral-400 hover:text-white transition-colors duration-200">വൈദഗ്ദ്ധ്യം</a>
+        <a href="#projects" class="text-sm text-neutral-400 hover:text-white transition-colors duration-200">പ്രോജക്റ്റുകൾ</a>
+        <a href="#experience" class="text-sm text-neutral-400 hover:text-white transition-colors duration-200">അനുഭവം</a>
+        <a href="#contact" class="bg-white text-black text-xs font-medium px-4 py-2 rounded-full hover:bg-neutral-200 transition-colors duration-150">ബന്ധപ്പെടുക</a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="menu-btn" class="md:hidden text-neutral-400 hover:text-white transition-colors" aria-label="മെനു">
+        <span class="iconify" data-icon="mdi:menu" data-width="24"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 w-72 h-full z-[60] glass-panel border-l border-white/5">
+    <div class="flex items-center justify-between p-6 border-b border-white/5">
+      <span class="text-white font-medium">മെനു</span>
+      <button id="menu-close" class="text-neutral-400 hover:text-white transition-colors">
+        <span class="iconify" data-icon="mdi:close" data-width="24"></span>
+      </button>
+    </div>
+    <div class="flex flex-col p-6 gap-4">
+      <a href="#about" class="mobile-link text-neutral-400 hover:text-white transition-colors py-2 text-sm">എന്നെക്കുറിച്ച്</a>
+      <a href="#skills" class="mobile-link text-neutral-400 hover:text-white transition-colors py-2 text-sm">വൈദഗ്ദ്ധ്യം</a>
+      <a href="#projects" class="mobile-link text-neutral-400 hover:text-white transition-colors py-2 text-sm">പ്രോജക്റ്റുകൾ</a>
+      <a href="#experience" class="mobile-link text-neutral-400 hover:text-white transition-colors py-2 text-sm">അനുഭവം</a>
+      <a href="#contact" class="mobile-link bg-white text-black text-xs font-medium px-4 py-3 rounded-full text-center hover:bg-neutral-200 transition-colors mt-2">ബന്ധപ്പെടുക</a>
+    </div>
+  </div>
+  <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-[55] hidden"></div>
+
+  <!-- Hero Section -->
+  <section id="hero" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-16">
+    <!-- Background Image -->
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/seed/python-code-dark/1920/1080.jpg" alt="" class="w-full h-full object-cover opacity-[0.08] grayscale">
+      <div class="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <!-- Status Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 mb-8">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse-slow"></span>
+        <span class="text-xs text-neutral-400 font-inter">ജോലിക്ക് ലഭ്യം</span>
+      </div>
+
+      <h1 class="text-4xl md:text-7xl font-semibold tracking-tight leading-[1.1] mb-6">
+        <span class="text-white">ഹലോ, ഞാൻ</span><br>
+        <span class="text-gradient">അരുൺ കുമാർ</span>
+      </h1>
+
+      <p class="text-lg md:text-xl text-neutral-400 font-light leading-relaxed max-w-2xl mx-auto mb-4">
+        പൈത്തൺ ഡെവലപ്പർ · ബാക്കെൻഡ് എഞ്ചിനീയർ · ഡാറ്റാ സയന്റിസ്റ്റ്
+      </p>
+      <p class="text-sm text-neutral-500 font-light max-w-xl mx-auto mb-10">
+        5+ വർഷത്തെ അനുഭവത്തോടെ സ്കെയിലബിൾ ആപ്ലിക്കേഷനുകൾ നിർമ്മിക്കുന്നു. ഡജാംഗോ, ഫ്ലാസ്ക്, ഫാസ്റ്റഎപിഐ എന്നിവയിൽ വൈദഗ്ദ്ധ്യം.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#projects" class="bg-white text-black text-sm font-medium px-8 py-3.5 rounded-full hover:bg-neutral-200 transition-colors duration-150 flex items-center gap-2">
+          <span>പ്രോജക്റ്റുകൾ കാണുക</span>
+          <span class="iconify" data-icon="mdi:arrow-down" data-width="16"></span>
+        </a>
+        <a href="#contact" class="bg-neutral-900 text-white text-sm font-medium px-8 py-3.5 rounded-full border border-white/10 hover:border-white/20 transition-colors duration-150 flex items-center gap-2">
+          <span class="iconify" data-icon="mdi:download" data-width="16"></span>
+          <span>റെസ്യൂമെ ഡൗൺലോഡ്</span>
+        </a>
+      </div>
+
+      <!-- Tech Stack Icons -->
+      <div class="flex items-center justify-center gap-6 mt-16">
+        <div class="flex items-center gap-6 text-neutral-600">
+          <span class="iconify hover:text-yellow-400 transition-colors duration-300 cursor-pointer" data-icon="mdi:language-python" data-width="28" title="Python"></span>
+          <span class="iconify hover:text-green-400 transition-colors duration-300 cursor-pointer" data-icon="mdi:django" data-width="28" title="Django"></span>
+          <span class="iconify hover:text-neutral-300 transition-colors duration-300 cursor-pointer" data-icon="mdi:flask" data-width="28" title="Flask"></span>
+          <span class="iconify hover:text-blue-400 transition-colors duration-300 cursor-pointer" data-icon="mdi:database" data-width="28" title="PostgreSQL"></span>
+          <span class="iconify hover:text-orange-400 transition-colors duration-300 cursor-pointer" data-icon="mdi:docker" data-width="28" title="Docker"></span>
+          <span class="iconify hover:text-blue-300 transition-colors duration-300 cursor-pointer" data-icon="mdi:aws" data-width="28" title="AWS"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-float">
+      <div class="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center p-1.5">
+        <div class="w-1 h-2 bg-white/40 rounded-full animate-pulse-slow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-24 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <!-- Image -->
+        <div class="relative">
+          <div class="glass-panel rounded-2xl overflow-hidden border border-white/5">
+            <img src="https://picsum.photos/seed/malayali-developer/600/700.jpg" alt="അരുൺ കുമാർ" class="w-full h-[400px] md:h-[500px] object-cover opacity-80">
+          </div>
+          <!-- Floating Card -->
+          <div class="absolute -bottom-4 -right-4 glass-panel rounded-xl p-4 border border-white/10 animate-float">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-brand-500/10 rounded-lg flex items-center justify-center">
+                <span class="iconify text-brand-500" data-icon="mdi:code-braces" data-width="20"></span>
+              </div>
+              <div>
+                <p class="text-white text-sm font-medium">5+ വർഷം</p>
+                <p class="text-neutral-500 text-xs">അനുഭവം</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div>
+          <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">About Me</span>
+          <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-6">എന്നെക്കുറിച്ച്</h2>
+          <p class="text-neutral-400 font-light leading-relaxed mb-4">
+            എറണാകുളം സ്വദേശിയായ ഞാൻ, കേരള സർവ്വകലാശാലയിൽ നിന്ന് കമ്പ്യൂട്ടർ സയൻസിൽ ബിരുദം നേടി. പൈത്തണിന്റെ ലാഘവവും ശക്തിയും ആദ്യമായി അനുഭവിച്ചപ്പോൾ മുതൽ അതിൽ ആകൃഷ്ടനായി.
+          </p>
+          <p class="text-neutral-400 font-light leading-relaxed mb-6">
+            ഡജാംഗോ, ഫ്ലാസ്ക്, ഫാസ്റ്റഎപിഐ എന്നിവ ഉപയോഗിച്ച് റെസ്റ്റ്ഫുൾ എപിഐകൾ, മൈക്രോസർവീസുകൾ, മെഷിൻ ലേണിംഗ് പൈപ്പ്‌ലൈനുകൾ എന്നിവ വികസിപ്പിക്കുന്നതിൽ പ്രത്യേക താൽപ്പര്യം. ഓപ്പൺ സോഴ്‌സ് സംഭാവനകളും ടെക്ക് കമ്മ്യൂണിറ്റി മീറ്റപ്പുകളും ഞാൻ ഇഷ്ടപ്പെടുന്നു.
+          </p>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="glass-card rounded-xl p-4 text-center">
+              <p class="text-2xl font-semibold text-white" id="stat-projects">0</p>
+              <p class="text-xs text-neutral-500 mt-1">പ്രോജക്റ്റുകൾ</p>
+            </div>
+            <div class="glass-card rounded-xl p-4 text-center">
+              <p class="text-2xl font-semibold text-white" id="stat-clients">0</p>
+              <p class="text-xs text-neutral-500 mt-1">ക്ലയന്റുകൾ</p>
+            </div>
+            <div class="glass-card rounded-xl p-4 text-center">
+              <p class="text-2xl font-semibold text-white" id="stat-stars">0</p>
+              <p class="text-xs text-neutral-500 mt-1">GitHub ⭐</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-blue-950/5 to-transparent"></div>
+    <div class="relative max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">Skills</span>
+        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">വൈദഗ്ദ്ധ്യം</h2>
+        <p class="text-neutral-500 font-light max-w-lg mx-auto">പൈത്തൺ ഇകോസിസ്റ്റത്തിലെ പ്രധാന ടെക്നോളജികളിൽ ഞാൻ പ്രവർത്തിക്കുന്നു</p>
+      </div>
+
+      <!-- Skill Tabs -->
+      <div class="flex flex-wrap justify-center gap-2 mb-12" id="skill-tabs">
+        <button class="skill-tab tab-active text-xs font-medium px-4 py-2 rounded-full border border-white/10 transition-all duration-200" data-tab="languages">ഭാഷകൾ</button>
+        <button class="skill-tab text-xs text-neutral-400 font-medium px-4 py-2 rounded-full border border-white/5 hover:border-white/10 transition-all duration-200" data-tab="frameworks">ഫ്രെയിംവർക്കുകൾ</button>
+        <button class="skill-tab text-xs text-neutral-400 font-medium px-4 py-2 rounded-full border border-white/5 hover:border-white/10 transition-all duration-200" data-tab="databases">ഡാറ്റാബേസുകൾ</button>
+        <button class="skill-tab text-xs text-neutral-400 font-medium px-4 py-2 rounded-full border border-white/5 hover:border-white/10 transition-all duration-200" data-tab="tools">ടൂളുകൾ</button>
+      </div>
+
+      <!-- Skill Content -->
+      <div id="skill-content" class="grid md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="py-24 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">Projects</span>
+        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">പ്രോജക്റ്റുകൾ</h2>
+        <p class="text-neutral-500 font-light max-w-lg mx-auto">എന്റെ മികച്ച ചില പ്രോജക്റ്റുകൾ താഴെ കാണാം</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Project 1 -->
+        <div class="glass-card rounded-2xl overflow-hidden group">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/ecommerce-api/800/400.jpg" alt="E-Commerce API" class="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-500">
+            <div class="absolute top-3 right-3 flex gap-2">
+              <span class="text-[10px] font-medium px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 font-inter">സജീവം</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="iconify text-brand-500" data-icon="mdi:shopping" data-width="18"></span>
+              <h3 class="text-lg font-medium text-white">ഇ-കൊമേഴ്‌സ് API</h3>
+            </div>
+            <p class="text-sm text-neutral-500 font-light leading-relaxed mb-4">ഡജാംഗോ റെസ്റ്റ് ഫ്രെയിംവർക്ക് ഉപയോഗിച്ച് നിർമ്മിച്ച ഇ-കൊമേഴ്‌സ് ബാക്കെൻഡ്. പേയ്‌മെന്റ് ഇന്റഗ്രേഷൻ, ഇൻവെന്ററി മാനേജ്മെന്റ്, JWT ഓതന്റിക്കേഷൻ.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Django</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">PostgreSQL</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Redis</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Docker</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:github" data-width="14"></span> കോഡ്
+              </a>
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:open-in-new" data-width="14"></span> ലൈവ്
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="glass-card rounded-2xl overflow-hidden group">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/ml-pipeline-dark/800/400.jpg" alt="ML Pipeline" class="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-500">
+            <div class="absolute top-3 right-3 flex gap-2">
+              <span class="text-[10px] font-medium px-2 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-inter">ഓപ്പൺ സോഴ്‌സ്</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="iconify text-purple-400" data-icon="mdi:brain" data-width="18"></span>
+              <h3 class="text-lg font-medium text-white">ML പൈപ്പ്‌ലൈൻ</h3>
+            </div>
+            <p class="text-sm text-neutral-500 font-light leading-relaxed mb-4">മലയാളം ടെക്സ്റ്റ് ക്ലാസിഫിക്കേഷനുള്ള എൻഡ്-ടു-എൻഡ് മെഷിൻ ലേണിംഗ് പൈപ്പ്‌ലൈൻ. ഡാറ്റ കളക്ഷൻ, പ്രീപ്രൊസസ്സിംഗ്, മോഡൽ ട്രെയിനിംഗ്, API ഡിപ്ലോയ്‌മെന്റ്.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Scikit-learn</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">FastAPI</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Celery</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">AWS</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:github" data-width="14"></span> കോഡ്
+              </a>
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:file-document-outline" data-width="14"></span> ഡോക്യുമെന്റേഷൻ
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="glass-card rounded-2xl overflow-hidden group">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/chat-bot-dark-ui/800/400.jpg" alt="Chatbot" class="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-500">
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="iconify text-green-400" data-icon="mdi:chat-processing" data-width="18"></span>
+              <h3 class="text-lg font-medium text-white">AI ചാറ്റ്‌ബോട്ട്</h3>
+            </div>
+            <p class="text-sm text-neutral-500 font-light leading-relaxed mb-4">ലാംഗ്‌ചെയിൻ & RAG അധിഷ്ഠിതമായ ചാറ്റ്‌ബോട്ട്. PDF ഡോക്യുമെന്റുകൾ അപ്‌ലോഡ് ചെയ്ത് ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകും. വെക്ടർ ഡാറ്റാബേസ് ഉപയോഗിക്കുന്നു.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">LangChain</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">ChromaDB</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Flask</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">OpenAI</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:github" data-width="14"></span> കോഡ്
+              </a>
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:open-in-new" data-width="14"></span> ഡെമോ
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="glass-card rounded-2xl overflow-hidden group">
+          <div class="relative h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/task-automation-py/800/400.jpg" alt="Automation Tool" class="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-500">
+            <div class="absolute top-3 right-3 flex gap-2">
+              <span class="text-[10px] font-medium px-2 py-1 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 font-inter">ജനപ്രിയം</span>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="iconify text-yellow-400" data-icon="mdi:cog-transfer" data-width="18"></span>
+              <h3 class="text-lg font-medium text-white">ഓട്ടോമേഷൻ ടൂൾ</h3>
+            </div>
+            <p class="text-sm text-neutral-500 font-light leading-relaxed mb-4">വെബ് സ്ക്രാപ്പിംഗ്, ഇമെയിൽ ഓട്ടോമേഷൻ, ഫയൽ മാനേജ്മെന്റ് എന്നിവ ഉൾക്കൊള്ളുന്ന CLI ടൂൾ. 500+ GitHub സ്റ്റാർസ് ലഭിച്ചു.</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Click</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">Selenium</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">BeautifulSoup</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-neutral-400 border border-white/5 font-inter">PyPI</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:github" data-width="14"></span> കോഡ്
+              </a>
+              <a href="#" class="text-xs text-neutral-400 hover:text-brand-500 transition-colors flex items-center gap-1">
+                <span class="iconify" data-icon="mdi:package-variant" data-width="14"></span> PyPI
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience Section -->
+  <section id="experience" class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-purple-950/5 to-transparent"></div>
+    <div class="relative max-w-4xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">Experience</span>
+        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">അനുഭവം</h2>
+        <p class="text-neutral-500 font-light">എന്റെ പ്രൊഫഷണൽ യാത്ര</p>
+      </div>
+
+      <!-- Timeline -->
+      <div class="relative">
+        <div class="absolute left-4 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-px bg-gradient-to-b from-brand-500/50 via-purple-500/30 to-transparent"></div>
+
+        <!-- Item 1 -->
+        <div class="relative flex flex-col md:flex-row md:justify-between mb-12 group">
+          <div class="md:w-5/12 md:text-right md:pr-12 pl-12 md:pl-0">
+            <span class="text-xs text-brand-500 font-inter">2022 — ഇന്നുവരെ</span>
+            <h3 class="text-lg font-medium text-white mt-1">സീനിയർ പൈത്തൺ ഡെവലപ്പർ</h3>
+            <p class="text-sm text-neutral-500 mt-0.5">ടെക്ക്‌സോൾവ് സോഫ്റ്റ്‌വെയർ, കൊച്ചി</p>
+            <p class="text-sm text-neutral-400 font-light leading-relaxed mt-3">ഡജാംഗോ മൈക്രോസർവീസ് ആർക്കിടെക്ചർ രൂപകൽപ്പന. 10+ ഡെവലപ്പർമാരുടെ ടീം ലീഡ്. CI/CD പൈപ്പ്‌ലൈൻ സെറ്റപ്പ്.</p>
+          </div>
+          <div class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-1 w-3 h-3 rounded-full bg-brand-500 border-2 border-[#050505] group-hover:scale-125 transition-transform"></div>
+          <div class="md:w-5/12 md:pl-12 hidden md:block"></div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="relative flex flex-col md:flex-row md:justify-between mb-12 group">
+          <div class="md:w-5/12 md:pr-12 hidden md:block"></div>
+          <div class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-1 w-3 h-3 rounded-full bg-purple-500 border-2 border-[#050505] group-hover:scale-125 transition-transform"></div>
+          <div class="md:w-5/12 md:pl-12 pl-12">
+            <span class="text-xs text-purple-400 font-inter">2020 — 2022</span>
+            <h3 class="text-lg font-medium text-white mt-1">പൈത്തൺ ഡെവലപ്പർ</h3>
+            <p class="text-sm text-neutral-500 mt-0.5">ഇന്നോവേറ്റിവ് ലാബ്സ്, തിരുവനന്തപുരം</p>
+            <p class="text-sm text-neutral-400 font-light leading-relaxed mt-3">ഫ്ലാസ്ക്/ഫാസ്റ്റഎപിഐ ഉപയോഗിച്ച് REST APIs വികസിപ്പിച്ചു. ഡാറ്റാബേസ് ഒപ്റ്റിമൈസേഷനും ക്വറി ട്യൂണിംഗും ചെയ്തു.</p>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="relative flex flex-col md:flex-row md:justify-between mb-12 group">
+          <div class="md:w-5/12 md:text-right md:pr-12 pl-12 md:pl-0">
+            <span class="text-xs text-green-400 font-inter">2019 — 2020</span>
+            <h3 class="text-lg font-medium text-white mt-1">ജൂനിയർ ഡെവലപ്പർ</h3>
+            <p class="text-sm text-neutral-500 mt-0.5">സ്റ്റാർട്ടപ്പ് ഹബ്, കോഴിക്കോട്</p>
+            <p class="text-sm text-neutral-400 font-light leading-relaxed mt-3">പൈത്തൺ സ്ക്രിപ്റ്റിംഗ്, വെബ് സ്ക്രാപ്പിംഗ്, ഡാറ്റാ അനാലിസിസ്. പാണ്ഡാസ്, നമ്പി ഉപയോഗിച്ച ഡാറ്റാ ക്ലീൻസിംഗ്.</p>
+          </div>
+          <div class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-1 w-3 h-3 rounded-full bg-green-500 border-2 border-[#050505] group-hover:scale-125 transition-transform"></div>
+          <div class="md:w-5/12 md:pl-12 hidden md:block"></div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="relative flex flex-col md:flex-row md:justify-between group">
+          <div class="md:w-5/12 md:pr-12 hidden md:block"></div>
+          <div class="absolute left-2.5 md:left-1/2 md:-translate-x-1/2 top-1 w-3 h-3 rounded-full bg-neutral-600 border-2 border-[#050505] group-hover:scale-125 transition-transform"></div>
+          <div class="md:w-5/12 md:pl-12 pl-12">
+            <span class="text-xs text-neutral-500 font-inter">2015 — 2019</span>
+            <h3 class="text-lg font-medium text-white mt-1">B.Sc കമ്പ്യൂട്ടർ സയൻസ്</h3>
+            <p class="text-sm text-neutral-500 mt-0.5">കേരള സർവ്വകലാശാല</p>
+            <p class="text-sm text-neutral-400 font-light leading-relaxed mt-3">ഫസ്റ്റ് ക്ലാസ്സ് ബിരുദം. ഹാക്കാത്തോണുകളിൽ പങ്കെടുത്തു. കോളേജ് ടെക്ക് ക്ലബ്ബ് സെക്രട്ടറി.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="py-24 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">Testimonials</span>
+        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">അഭിപ്രായങ്ങൾ</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-400 font-light leading-relaxed mb-6">"അരുണിന്റെ പൈത്തൺ കോഡ് വളരെ വായിക്കാനും മെയിന്റെയിൻ ചെയ്യാനും എളുപ്പമാണ്. പ്രോജക്റ്റ് സമയത്തിനുള്ളിൽ പൂർത്തിയാക്കി."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400 text-xs font-medium font-inter">RK</div>
+            <div>
+              <p class="text-sm text-white">രാജേഷ് കൃഷ്ണൻ</p>
+              <p class="text-xs text-neutral-500">CTO, ടെക്ക്‌സോൾവ്</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-400 font-light leading-relaxed mb-6">"മലയാളം NLP പ്രോജക്റ്റിൽ അരുൺ ചെയ്ത പ്രവർത്തനം അസാധാരണമായിരുന്നു. ഡാറ്റാ പ്രീപ്രൊസസ്സിംഗിൽ അദ്ദേഹത്തിന് ഗഹനമായ അറിവുണ്ട്."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400 text-xs font-medium font-inter">PM</div>
+            <div>
+              <p class="text-sm text-white">പ്രിയ മേനോൻ</p>
+              <p class="text-xs text-neutral-500">ഡാറ്റാ സയന്റിസ്റ്റ്, ഇന്നോവേറ്റിവ്</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-1 mb-4">
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star" data-width="16"></span>
+            <span class="iconify text-yellow-400" data-icon="mdi:star-half-full" data-width="16"></span>
+          </div>
+          <p class="text-sm text-neutral-400 font-light leading-relaxed mb-6">"ഓട്ടോമേഷൻ ടൂൾ ഞങ്ങളുടെ ടീമിന്റെ പ്രോഡക്റ്റിവിറ്റി 40% വർദ്ധിപ്പിച്ചു. അരുണിന്റെ പ്രോബ്ലം സോൾവിംഗ് കഴിവ് മികച്ചതാണ്."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center text-green-400 text-xs font-medium font-inter">VT</div>
+            <div>
+              <p class="text-sm text-white">വിനോദ് തോമസ്</p>
+              <p class="text-xs text-neutral-500">പ്രോഡക്റ്റ് മാനേജർ, സ്റ്റാർട്ടപ്പ് ഹബ്</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-24 relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-blue-950/5 to-transparent"></div>
+    <div class="relative max-w-4xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <span class="text-xs font-medium uppercase tracking-widest text-brand-500 mb-4 block font-inter">Contact</span>
+        <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-white mb-4">ബന്ധപ്പെടുക</h2>
+        <p class="text-neutral-500 font-light max-w-lg mx-auto">ഒരു പ്രോജക്റ്റ് ഉണ്ടോ? അല്ലെങ്കിൽ ഒരു ചായയ്ക്ക് ചേരാം — താഴെ മെസേജ് അയയ്ക്കുക</p>
+      </div>
+
+      <div class="grid md:grid-cols-5 gap-8">
+        <!-- Contact Info -->
+        <div class="md:col-span-2 flex flex-col gap-4">
+          <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 bg-brand-500/10 rounded-lg flex items-center justify-center shrink-0">
+              <span class="iconify text-brand-500" data-icon="mdi:email-outline" data-width="20"></span>
+            </div>
+            <div>
+              <p class="text-xs text-neutral-500">ഇമെയിൽ</p>
+              <p class="text-sm text-white">arun@pydev.ml</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center shrink-0">
+              <span class="iconify text-green-400" data-icon="mdi:phone-outline" data-width="20"></span>
+            </div>
+            <div>
+              <p class="text-xs text-neutral-500">ഫോൺ</p>
+              <p class="text-sm text-white">+91 9447 XXXXXX</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+            <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center shrink-0">
+              <span class="iconify text-purple-400" data-icon="mdi:map-marker-outline" data-width="20"></span>
+            </div>
+            <div>
+              <p class="text-xs text-neutral-500">ലൊക്കേഷൻ</p>
+              <p class="text-sm text-white">എറണാകുളം, കേരളം</p>
+            </div>
+          </div>
+
+          <!-- Social Links -->
+          <div class="flex items-center gap-3 mt-4">
+            <a href="#" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center text-neutral-500 hover:text-white hover:border-white/20 transition-all">
+              <span class="iconify" data-icon="mdi:github" data-width="20"></span>
+            </a>
+            <a href="#" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center text-neutral-500 hover:text-blue-400 hover:border-white/20 transition-all">
+              <span class="iconify" data-icon="mdi:linkedin" data-width="20"></span>
+            </a>
+            <a href="#" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center text-neutral-500 hover:text-sky-400 hover:border-white/20 transition-all">
+              <span class="iconify" data-icon="mdi:twitter" data-width="20"></span>
+            </a>
+            <a href="#" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center text-neutral-500 hover:text-red-400 hover:border-white/20 transition-all">
+              <span class="iconify" data-icon="mdi:youtube" data-width="20"></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <form id="contact-form" class="md:col-span-3 glass-panel rounded-2xl p-8 border border-white/5">
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="text-xs text-neutral-500 mb-1.5 block">പേര് *</label>
+              <input type="text" id="form-name" required placeholder="നിങ്ങളുടെ പേര്" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-brand-500/50 transition-colors">
+            </div>
+            <div>
+              <label class="text-xs text-neutral-500 mb-1.5 block">ഇമെയിൽ *</label>
+              <input type="email" id="form-email" required placeholder="email@example.com" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-brand-500/50 transition-colors font-inter">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="text-xs text-neutral-500 mb-1.5 block">വിഷയം</label>
+            <select id="form-subject" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-neutral-400 focus:outline-none focus:border-brand-500/50 transition-colors appearance-none cursor-pointer">
+              <option value="">തിരഞ്ഞെടുക്കുക</option>
+              <option value="freelance">ഫ്രീലാൻസ് പ്രോജക്റ്റ്</option>
+              <option value="fulltime">ഫുൾ-ടൈം ജോലി</option>
+              <option value="collab">കൊളാബറേഷൻ</option>
+              <option value="other">മറ്റുള്ളവ</option>
+            </select>
+          </div>
+          <div class="mb-6">
+            <label class="text-xs text-neutral-500 mb-1.5 block">സന്ദേശം *</label>
+            <textarea id="form-message" required rows="4" placeholder="നിങ്ങളുടെ സന്ദേശം ഇവിടെ എഴുതുക..." class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-brand-500/50 transition-colors resize-none"></textarea>
+          </div>
+          <button type="submit" id="submit-btn" class="w-full bg-white text-black text-sm font-medium py-3.5 rounded-full hover:bg-neutral-200 transition-colors duration-150 flex items-center justify-center gap-2">
+            <span>സന്ദേശം അയയ്ക്കുക</span>
+            <span class="iconify" data-icon="mdi:send" data-width="16"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="iconify text-brand-500" data-icon="mdi:language-python" data-width="20"></span>
+          <span class="text-sm text-white font-medium">അരുൺ</span><span class="text-sm text-neutral-600">.dev</span>
+        </div>
+        <p class="text-xs text-neutral-600 font-inter">
+          © 2025 അരുൺ കുമാർ. പൈത്തണിലും ❤️ ചായയിലും നിർമ്മിച്ചത്.
+        </p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="text-neutral-600 hover:text-neutral-400 transition-colors">
+            <span class="iconify" data-icon="mdi:github" data-width="18"></span>
+          </a>
+          <a href="#" class="text-neutral-600 hover:text-neutral-400 transition-colors">
+            <span class="iconify" data-icon="mdi:linkedin" data-width="18"></span>
+          </a>
+          <a href="#" class="text-neutral-600 hover:text-neutral-400 transition-colors">
+            <span class="iconify" data-icon="mdi:twitter" data-width="18"></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top -->
+  <button id="back-to-top" class="fixed bottom-6 left-6 w-10 h-10 bg-neutral-900 border border-white/10 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:border-white/20 transition-all opacity-0 pointer-events-none z-50" aria-label="മുകളിലേക്ക്">
+    <span class="iconify" data-icon="mdi:chevron-up" data-width="20"></span>
+  </button>
+
+  <script>
+    // ==================== MOBILE MENU ====================
+    const menuBtn = document.getElementById('menu-btn');
+    const menuClose = document.getElementById('menu-close');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuOverlay = document.getElementById('menu-overlay');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function openMenu() {
+      mobileMenu.classList.add('open');
+      menuOverlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+      mobileMenu.classList.remove('open');
+      menuOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    menuBtn.addEventListener('click', openMenu);
+    menuClose.addEventListener('click', closeMenu);
+    menuOverlay.addEventListener('click', closeMenu);
+    mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+    // ==================== SKILL TABS ====================
+    const skillData = {
+      languages: [
+        { name: 'Python', level: 95, color: 'bg-yellow-500', icon: 'mdi:language-python' },
+        { name: 'JavaScript', level: 60, color: 'bg-yellow-400', icon: 'mdi:language-javascript' },
+        { name: 'SQL', level: 85, color: 'bg-blue-400', icon: 'mdi:database' },
+        { name: 'Bash / Shell', level: 70, color: 'bg-green-500', icon: 'mdi:console' },
+        { name: 'TypeScript', level: 45, color: 'bg-blue-500', icon: 'mdi:language-typescript' },
+        { name: 'HTML / CSS', level: 65, color: 'bg-orange-500', icon: 'mdi:language-html5' },
+      ],
+      frameworks: [
+        { name: 'Django', level: 92, color: 'bg-green-600', icon: 'mdi:django' },
+        { name: 'FastAPI', level: 88, color: 'bg-teal-500', icon: 'mdi:lightning-bolt' },
+        { name: 'Flask', level: 85, color: 'bg-neutral-400', icon: 'mdi:flask' },
+        { name: 'Celery', level: 80, color: 'bg-green-500', icon: 'mdi:celery' },
+        { name: 'Pandas / NumPy', level: 82, color: 'bg-blue-500', icon: 'mdi:chart-bar' },
+        { name: 'Scikit-learn', level: 75, color: 'bg-orange-500', icon: 'mdi:brain' },
+      ],
+      databases: [
+        { name: 'PostgreSQL', level: 90, color: 'bg-blue-600', icon: 'mdi:database' },
+        { name: 'MongoDB', level: 78, color: 'bg-green-500', icon: 'mdi:leaf' },
+        { name: 'Redis', level: 82, color: 'bg-red-500', icon: 'mdi:lightning-bolt' },
+        { name: 'MySQL', level: 75, color: 'bg-sky-500', icon: 'mdi:database' },
+        { name: 'SQLite', level: 88, color: 'bg-blue-400', icon: 'mdi:database-outline' },
+        { name: 'ChromaDB', level: 65, color: 'bg-purple-500', icon: 'mdi:vector-polyline' },
+      ],
+      tools: [
+        { name: 'Docker', level: 85, color: 'bg-blue-400', icon: 'mdi:docker' },
+        { name: 'Git / GitHub', level: 90, color: 'bg-neutral-400', icon: 'mdi:github' },
+        { name: 'AWS', level: 72, color: 'bg-orange-500', icon: 'mdi:aws' },
+        { name: 'Linux', level: 80, color: 'bg-yellow-500', icon: 'mdi:linux' },
+        { name: 'CI/CD', level: 75, color: 'bg-green-500', icon: 'mdi:pipe' },
+        { name: 'VS Code', level: 95, color: 'bg-blue-500', icon: 'mdi:microsoft-visual-studio-code' },
+      ]
+    };
+
+    const skillContent = document.getElementById('skill-content');
+    const skillTabs = document.querySelectorAll('.skill-tab');
+
+    function renderSkills(tab) {
+      const skills = skillData[tab];
+      skillContent.innerHTML = skills.map(skill => `
+        <div class="glass-card rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <span class="iconify text-neutral-400" data-icon="${skill.icon}" data-width="20"></span>
+              <span class="text-sm text-white font-medium">${skill.name}</span>
+            </div>
+            <span class="text-xs text-neutral-500 font-inter">${skill.level}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+            <div class="skill-bar h-full ${skill.color} rounded-full" style="width: 0%" data-level="${skill.level}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Animate bars
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          skillContent.querySelectorAll('.skill-bar').forEach(bar => {
+            bar.style.width = bar.dataset.level + '%';
+          });
+        });
+      });
+    }
+
+    skillTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        skillTabs.forEach(t => {
+          t.classList.remove('tab-active');
+          t.classList.add('text-neutral-400');
+        });
+        tab.classList.add('tab-active');
+        tab.classList.remove('text-neutral-400');
+        renderSkills(tab.dataset.tab);
+      });
+    });
+
+    renderSkills('languages');
+
+    // ==================== ANIMATED COUNTERS ====================
+    function animateCounter(el, target, suffix = '') {
+      let current = 0;
+      const step = Math.ceil(target / 60);
+      const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(interval);
+        }
+        el.textContent = current + suffix;
+      }, 25);
+    }
+
+    let countersAnimated = false;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !countersAnimated) {
+          countersAnimated = true;
+          animateCounter(document.getElementById('stat-projects'), 47, '+');
+          animateCounter(document.getElementById('stat-clients'), 32, '+');
+          animateCounter(document.getElementById('stat-stars'), 520, '+');
+        }
+      });
+    }, { threshold: 0.5 });
+
+    observer.observe(document.getElementById('stat-projects'));
+
+    // ==================== CONTACT FORM ====================
+    const contactForm = document.getElementById('contact-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-red-500/10 border-red-500/20 text-red-400';
+      const icon = type === 'success' ? 'mdi:check-circle' : 'mdi:alert-circle';
+      toast.className = `toast glass-panel rounded-xl px-5 py-3 border ${bgColor} flex items-center gap-3 text-sm`;
+      toast.innerHTML = `<span class="iconify" data-icon="${icon}" data-width="18"></span>${message}`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('form-name').value.trim();
+      const email = document.getElementById('form-email').value.trim();
+      const message = document.getElementById('form-message').value.trim();
+
+      if (!name || !email || !message) {
+        showToast('ദയവായി എല്ലാ ആവശ്യമായ ഫീൽഡുകളും പൂരിപ്പിക്കുക', 'error');
+        return;
+      }
+
+      // Simulate sending
+      submitBtn.innerHTML = '<span class="iconify animate-spin" data-icon="mdi:loading" data-width="16"></span> അയയ്ക്കുന്നു...';
+      submitBtn.disabled = true;
+
+      setTimeout(() => {
+        showToast('സന്ദേശം വിജയകരമായി അയച്ചു! ഞാൻ ഉടൻ മറുപടി നൽകും.', 'success');
+        contactForm.reset();
+        submitBtn.innerHTML = '<span>സന്ദേശം അയയ്ക്കുക</span><span class="iconify" data-icon="mdi:send" data-width="16"></span>';
+        submitBtn.disabled = false;
+      }, 1500);
+    });
+
+    // ==================== BACK TO TOP ====================
+    const backToTop = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 500) {
+        backToTop.style.opacity = '1';
+        backToTop.style.pointerEvents = 'auto';
+      } else {
+        backToTop.style.opacity = '0';
+        backToTop.style.pointerEvents = 'none';
+      }
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ==================== NAV ACTIVE STATE ====================
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('nav a[href^="#"]');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        if (scrollY >= sectionTop) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('text-white');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('text-white');
+        }
+      });
+    });
+
+  // ==================== SCROLL REVEAL ====================
+    // Filter out the mobile menu so it doesn't break the toggle animations
+    const revealElements = Array.from(document.querySelectorAll('.glass-card, .glass-panel'))
+      .filter(el => el.id !== 'mobile-menu'); 
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    revealElements.forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      revealObserver.observe(el);
+    });
+  </script>
+</body>
+</html>
